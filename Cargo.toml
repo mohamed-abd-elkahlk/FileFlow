@@ -1,0 +1,10 @@
+[workspace]
+members = [
+    "shared",
+    "gateway",
+    "services/auth",
+    "services/files",
+    "services/sync",
+    "services/user",
+]
+resolver = "2" # Explicitly set the resolver version
