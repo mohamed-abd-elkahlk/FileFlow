@@ -1,0 +1,369 @@
+syntax = "proto3";
+
+package auth;
+
+import "google/protobuf/timestamp.proto";
+
+service AuthService {
+  // User management
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
+  rpc GetUserInfo(GetUserInfoRequest) returns (GetUserInfoResponse);
+  rpc UpdateUserInfo(UpdateUserInfoRequest) returns (UpdateUserInfoResponse);
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc GetUserById(GetUserByIdRequest) returns (GetUserByIdResponse);
+  rpc GetUserByEmail(GetUserByEmailRequest) returns (GetUserByEmailResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+  rpc DeactivateUser(DeactivateUserRequest) returns (DeactivateUserResponse);
+  rpc ReactivateUser(ReactivateUserRequest) returns (ReactivateUserResponse);
+
+  // Authentication
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc OAuthLogin(OAuthLoginRequest) returns (OAuthLoginResponse);
+
+  // Password management
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  rpc RequestPasswordReset(RequestPasswordResetRequest) returns (RequestPasswordResetResponse);
+  rpc VerifyPasswordReset(VerifyPasswordResetRequest) returns (VerifyPasswordResetResponse);
+
+  // Email verification
+  rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse);
+  rpc ResendVerificationEmail(ResendVerificationEmailRequest) returns (ResendVerificationEmailResponse);
+
+  // Roles & permissions
+  rpc UpdateUserRole(UpdateUserRoleRequest) returns (UpdateUserRoleResponse);
+  rpc GetUserPermissions(GetUserPermissionsRequest) returns (GetUserPermissionsResponse);
+  rpc ListUserRoles(ListUserRolesRequest) returns (ListUserRolesResponse);
+  rpc AssignRoleToUser(AssignRoleToUserRequest) returns (AssignRoleToUserResponse);
+  rpc RemoveRoleFromUser(RemoveRoleFromUserRequest) returns (RemoveRoleFromUserResponse);
+
+  // Session management
+  rpc ListUserSessions(ListUserSessionsRequest) returns (ListUserSessionsResponse);
+  rpc TerminateUserSession(TerminateUserSessionRequest) returns (TerminateUserSessionResponse);
+
+  // MFA
+  rpc EnableMfa(EnableMfaRequest) returns (EnableMfaResponse);
+  rpc DisableMfa(DisableMfaRequest) returns (DisableMfaResponse);
+  rpc VerifyMfa(VerifyMfaRequest) returns (VerifyMfaResponse);
+}
+
+// --- USER CREATION ---
+message CreateUserRequest {
+  string email = 1;
+  string password = 2;
+  string name = 3;
+}
+
+message CreateUserResponse {
+  string user_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+// --- LOGIN / LOGOUT ---
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message LogoutRequest {
+  string access_token = 1;
+}
+
+message LogoutResponse {
+  bool success = 1;
+}
+
+// --- REGISTER ---
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string name = 3;
+}
+
+message RegisterResponse {
+  string user_id = 1;
+  bool success = 2;
+  string message = 3;
+}
+
+// --- USER INFO ---
+message GetUserInfoRequest {
+  string access_token = 1;
+}
+
+message GetUserInfoResponse {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  repeated string roles = 4;
+  repeated string permissions = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message UpdateUserInfoRequest {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+}
+
+message UpdateUserInfoResponse {
+  bool success = 1;
+}
+
+// --- PASSWORD ---
+message ChangePasswordRequest {
+  string user_id = 1;
+  string old_password = 2;
+  string new_password = 3;
+}
+
+message ChangePasswordResponse {
+  bool success = 1;
+}
+
+message ResetPasswordRequest {
+  string email = 1;
+  string new_password = 2;
+  string token = 3;
+}
+
+message ResetPasswordResponse {
+  bool success = 1;
+}
+
+message RequestPasswordResetRequest {
+  string email = 1;
+}
+
+message RequestPasswordResetResponse {
+  bool success = 1;
+}
+
+message VerifyPasswordResetRequest {
+  string token = 1;
+}
+
+message VerifyPasswordResetResponse {
+  bool valid = 1;
+}
+
+// --- EMAIL VERIFICATION ---
+message VerifyEmailRequest {
+  string token = 1;
+}
+
+message VerifyEmailResponse {
+  bool success = 1;
+}
+
+message ResendVerificationEmailRequest {
+  string email = 1;
+}
+
+message ResendVerificationEmailResponse {
+  bool success = 1;
+}
+
+// --- USER MANAGEMENT ---
+message DeleteAccountRequest {
+  string user_id = 1;
+}
+
+message DeleteAccountResponse {
+  bool success = 1;
+}
+
+message ListUsersRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message User {
+  string user_id = 1;
+  string email = 2;
+  string name = 3;
+  repeated string roles = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+  int32 total_count = 2;
+}
+
+message GetUserByIdRequest {
+  string user_id = 1;
+}
+
+message GetUserByIdResponse {
+  User user = 1;
+}
+
+message GetUserByEmailRequest {
+  string email = 1;
+}
+
+message GetUserByEmailResponse {
+  User user = 1;
+}
+
+// --- ROLE MANAGEMENT ---
+message UpdateUserRoleRequest {
+  string user_id = 1;
+  repeated string roles = 2;
+}
+
+message UpdateUserRoleResponse {
+  bool success = 1;
+}
+
+message GetUserPermissionsRequest {
+  string user_id = 1;
+}
+
+message GetUserPermissionsResponse {
+  repeated string permissions = 1;
+}
+
+message ListUserRolesRequest {
+  string user_id = 1;
+}
+
+message ListUserRolesResponse {
+  repeated string roles = 1;
+}
+
+message AssignRoleToUserRequest {
+  string user_id = 1;
+  string role = 2;
+}
+
+message AssignRoleToUserResponse {
+  bool success = 1;
+}
+
+message RemoveRoleFromUserRequest {
+  string user_id = 1;
+  string role = 2;
+}
+
+message RemoveRoleFromUserResponse {
+  bool success = 1;
+}
+
+// --- SESSION MANAGEMENT ---
+message ListUserSessionsRequest {
+  string user_id = 1;
+}
+
+message Session {
+  string session_id = 1;
+  string device_info = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp last_active = 4;
+}
+
+message ListUserSessionsResponse {
+  repeated Session sessions = 1;
+}
+
+message TerminateUserSessionRequest {
+  string session_id = 1;
+}
+
+message TerminateUserSessionResponse {
+  bool success = 1;
+}
+
+// --- REFRESH TOKEN ---
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message RefreshTokenResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+// --- SEARCH USERS ---
+message SearchUsersRequest {
+  string query = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message SearchUsersResponse {
+  repeated User users = 1;
+  int32 total = 2;
+}
+
+// --- OAUTH LOGIN ---
+message OAuthLoginRequest {
+  string provider = 1;
+  string token = 2;
+}
+
+message OAuthLoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  User user = 4;
+}
+
+// --- DEACTIVATE / REACTIVATE USER ---
+message DeactivateUserRequest {
+  string user_id = 1;
+  string reason = 2;
+}
+
+message DeactivateUserResponse {
+  bool success = 1;
+}
+
+message ReactivateUserRequest {
+  string user_id = 1;
+}
+
+message ReactivateUserResponse {
+  bool success = 1;
+}
+
+// --- MFA ---
+message EnableMfaRequest {
+  string user_id = 1;
+  string method = 2;
+}
+
+message EnableMfaResponse {
+  bool success = 1;
+  string secret = 2;
+}
+
+message DisableMfaRequest {
+  string user_id = 1;
+}
+
+message DisableMfaResponse {
+  bool success = 1;
+}
+
+message VerifyMfaRequest {
+  string user_id = 1;
+  string code = 2;
+}
+
+message VerifyMfaResponse {
+  bool success = 1;
+}
